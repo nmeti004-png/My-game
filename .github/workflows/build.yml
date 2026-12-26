@@ -1,0 +1,32 @@
+name: Build APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Install cargo-apk
+        run: cargo install --force cargo-apk
+
+      - name: Make assets folder
+        run: mkdir -p assets && touch assets/.keep
+
+      - name: Build APK
+        run: ANDROID_NDK_ROOT=$ANDROID_NDK_LATEST_HOME cargo apk build --release --lib
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mygame-apk
+          path: target/release/apk/*.apk
